@@ -98,13 +98,6 @@ Section BuildApexDefaultSection(Context& ctx, const ApexInfo& apex_info) {
     if (!product.GetProvides().empty()) {
       namespaces.emplace_back(std::move(product));
     }
-    if (android::linkerconfig::modules::IsProductVndkVersionDefined()) {
-      namespaces.emplace_back(
-          BuildVndkNamespace(ctx, VndkUserPartition::Product));
-      if (android::linkerconfig::modules::IsVndkInSystemNamespace()) {
-        namespaces.emplace_back(BuildVndkInSystemNamespace(ctx));
-      }
-    }
   }
 
   LibProviders libs_providers;
@@ -127,18 +120,15 @@ Section BuildApexDefaultSection(Context& ctx, const ApexInfo& apex_info) {
   }
 
   bool in_vendor_with_vndk_enabled =
-      !apex_info.InProduct() &&
       android::linkerconfig::modules::IsVendorVndkVersionDefined();
-  bool in_product_with_vndk_enabled =
-      apex_info.InProduct() &&
-      android::linkerconfig::modules::IsProductVndkVersionDefined();
 
-  if (in_vendor_with_vndk_enabled || in_product_with_vndk_enabled) {
+  if (in_vendor_with_vndk_enabled) {
     VndkUserPartition user_partition = VndkUserPartition::Vendor;
     std::string user_partition_suffix = "VENDOR";
     if (apex_info.InProduct()) {
-      user_partition = VndkUserPartition::Product;
-      user_partition_suffix = "PRODUCT";
+      // If we are in Product APEX, we should still provide Vendor's VNDK
+      // for other vendor libraries/APEXes that might be in this section.
+      // But for the APEX itself, we use VENDOR prefix for VNDK variables.
     }
     libs_providers[":sanitizer"] = {LibProvider{
         ctx.GetSystemNamespaceName(),

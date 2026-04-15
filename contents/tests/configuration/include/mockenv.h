@@ -21,45 +21,29 @@ inline void MockGenericVariables() {
   android::linkerconfig::modules::Variables::AddValue("ro.treble.enabled",
                                                       "true");
   android::linkerconfig::modules::Variables::AddValue("ro.vndk.version", "99");
-  android::linkerconfig::modules::Variables::AddValue("ro.product.vndk.version",
-                                                      "99");
   android::linkerconfig::modules::Variables::AddValue("VENDOR_VNDK_VERSION",
-                                                      "99");
-  android::linkerconfig::modules::Variables::AddValue("PRODUCT_VNDK_VERSION",
                                                       "99");
   android::linkerconfig::modules::Variables::AddValue("PRODUCT", "product");
   android::linkerconfig::modules::Variables::AddValue("SYSTEM_EXT",
                                                       "system_ext");
   android::linkerconfig::modules::Variables::AddValue("LLNDK_LIBRARIES_VENDOR",
                                                       "llndk_libraries");
-  android::linkerconfig::modules::Variables::AddValue("LLNDK_LIBRARIES_PRODUCT",
-                                                      "llndk_libraries");
   android::linkerconfig::modules::Variables::AddValue(
       "SANITIZER_RUNTIME_LIBRARIES", "sanitizer_runtime_libraries");
   android::linkerconfig::modules::Variables::AddValue(
       "PRIVATE_LLNDK_LIBRARIES_VENDOR", "private_llndk_libraries");
   android::linkerconfig::modules::Variables::AddValue(
-      "PRIVATE_LLNDK_LIBRARIES_PRODUCT", "private_llndk_libraries");
-  android::linkerconfig::modules::Variables::AddValue(
       "VNDK_SAMEPROCESS_LIBRARIES_VENDOR", "vndk_sameprocess_libraries");
   android::linkerconfig::modules::Variables::AddValue(
-      "VNDK_SAMEPROCESS_LIBRARIES_PRODUCT", "vndk_sameprocess_libraries");
-  android::linkerconfig::modules::Variables::AddValue(
       "VNDK_CORE_LIBRARIES_VENDOR", "vndk_core_libraries");
-  android::linkerconfig::modules::Variables::AddValue(
-      "VNDK_CORE_LIBRARIES_PRODUCT", "vndk_core_libraries");
   android::linkerconfig::modules::Variables::AddValue(
       "VNDK_USING_CORE_VARIANT_LIBRARIES", "");
   android::linkerconfig::modules::Variables::AddValue(
       "SANITIZER_DEFAULT_VENDOR", "sanitizer_default_libraries");
-  android::linkerconfig::modules::Variables::AddValue(
-      "SANITIZER_DEFAULT_PRODUCT", "sanitizer_default_libraries");
 }
 
 inline void MockVndkVersion(std::string vndk_version) {
   android::linkerconfig::modules::Variables::AddValue("VENDOR_VNDK_VERSION",
-                                                      vndk_version);
-  android::linkerconfig::modules::Variables::AddValue("PRODUCT_VNDK_VERSION",
                                                       vndk_version);
 }
 

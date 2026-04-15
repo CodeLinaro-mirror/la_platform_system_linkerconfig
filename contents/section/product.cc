@@ -38,13 +38,15 @@ Section BuildProductSection(Context& ctx) {
 
   namespaces.emplace_back(BuildSphalNamespace(ctx));
 
-  if (android::linkerconfig::modules::IsProductVndkVersionDefined()) {
-    namespaces.emplace_back(BuildVndkNamespace(ctx, VndkUserPartition::Product));
-  }
-
   namespaces.emplace_back(BuildSystemNamespace(ctx));
 
-  if (android::linkerconfig::modules::IsVndkInSystemNamespace()) {
+  if (ctx.IsVndkAvailable() &&
+      android::linkerconfig::modules::IsVendorVndkVersionDefined()) {
+    namespaces.emplace_back(BuildVndkNamespace(ctx, VndkUserPartition::Vendor));
+  }
+
+  if (ctx.IsSectionVndkEnabled() &&
+      android::linkerconfig::modules::IsVndkInSystemNamespace()) {
     namespaces.emplace_back(BuildVndkInSystemNamespace(ctx));
   }
 

@@ -117,9 +117,6 @@ bool Context::IsSectionVndkEnabled() const {
   if (IsVendorSection()) {
     return android::linkerconfig::modules::IsVendorVndkVersionDefined();
   }
-  if (IsProductSection()) {
-    return android::linkerconfig::modules::IsProductVndkVersionDefined();
-  }
   if (IsApexBinaryConfig()) {
     // section for non-system APEX (aka Vendor APEX)
     // can be seen as vndk-enabled because the apex either bundles
@@ -127,10 +124,6 @@ bool Context::IsSectionVndkEnabled() const {
     // if the partition is VNDK enabled
     if (GetCurrentApex().InVendor()) {
       return android::linkerconfig::modules::IsVendorVndkVersionDefined();
-    }
-
-    if (GetCurrentApex().InProduct()) {
-      return android::linkerconfig::modules::IsProductVndkVersionDefined();
     }
 
     return false;

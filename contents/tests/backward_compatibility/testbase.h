@@ -43,9 +43,6 @@ inline void MockVariables(std::string vndk_ver = "Q") {
   MockVndkVariables("VENDOR", vndk_ver);
   Variables::AddValue("ro.vndk.version", vndk_ver);
 
-  MockVndkVariables("PRODUCT", vndk_ver);
-  Variables::AddValue("ro.product.vndk.version", vndk_ver);
-
   Variables::AddValue("ro.treble.enabled", "true");
 
   Variables::AddValue("SYSTEM_EXT", "/system_ext");

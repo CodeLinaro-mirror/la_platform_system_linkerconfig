@@ -42,10 +42,6 @@ Section BuildSystemSection(Context& ctx) {
       namespaces.emplace_back(
           BuildVndkNamespace(ctx, VndkUserPartition::Vendor));
     }
-    if (android::linkerconfig::modules::IsProductVndkVersionDefined()) {
-      namespaces.emplace_back(
-          BuildVndkNamespace(ctx, VndkUserPartition::Product));
-    }
   }
 
   std::set<std::string> visible_apexes;
