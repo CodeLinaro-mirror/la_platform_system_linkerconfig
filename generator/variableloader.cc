@@ -57,7 +57,7 @@ void LoadVariableFromPartitionPath(const std::string& root,
                                    std::string partition) {
   auto real_path = GetRealPath(root + partition);
 
-  if (real_path.ok()) {
+  if (real_path.has_value()) {
     Variables::AddValue(variable_name, TrimPrefix(*real_path, root));
   } else {
     LOG(WARNING) << real_path.error();

@@ -66,7 +66,7 @@ namespace linkerconfig {
 namespace generator {
 std::string GetLibrariesString(const std::string& library_file_path) {
   auto library_list_result = GetLibrariesFromFile(library_file_path);
-  if (library_list_result.ok()) {
+  if (library_list_result.has_value()) {
     return android::base::Join(*library_list_result, ':');
   } else {
     // Consider unavailable library file as empty
@@ -81,13 +81,13 @@ std::string GetPublicLibrariesString(
   auto library_list = GetLibrariesFromFile(library_file_path);
   auto private_library_list = GetLibrariesFromFile(private_library_file_path);
 
-  if (!library_list.ok()) {
+  if (!library_list.has_value()) {
     // Consider unavailable library file as empty
     LOG(WARNING) << library_list.error();
     return "";
   }
 
-  if (!private_library_list.ok()) {
+  if (!private_library_list.has_value()) {
     // No private library found. All libraries are public
     LOG(WARNING) << private_library_list.error();
     return android::base::Join(*library_list, ':');
@@ -111,13 +111,13 @@ std::string GetPrivateLibrariesString(
   auto library_list = GetLibrariesFromFile(library_file_path);
   auto private_library_list = GetLibrariesFromFile(private_library_file_path);
 
-  if (!library_list.ok()) {
+  if (!library_list.has_value()) {
     // Consider unavailable library file as empty
     LOG(WARNING) << library_list.error();
     return "";
   }
 
-  if (!private_library_list.ok()) {
+  if (!private_library_list.has_value()) {
     // No private library found. All libraries are public
     LOG(WARNING) << private_library_list.error();
     return "";
