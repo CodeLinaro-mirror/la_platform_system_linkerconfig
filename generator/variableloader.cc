@@ -30,7 +30,6 @@
 #include "linkerconfig/variables.h"
 
 using android::base::Result;
-using android::linkerconfig::modules::GetProductVndkVersion;
 using android::linkerconfig::modules::GetVendorVndkVersion;
 using android::linkerconfig::modules::TrimPrefix;
 using android::linkerconfig::modules::Variables;
@@ -40,7 +39,6 @@ using namespace android::linkerconfig::generator;
 
 void LoadVndkVersionVariable() {
   Variables::AddValue("VENDOR_VNDK_VERSION", GetVendorVndkVersion());
-  Variables::AddValue("PRODUCT_VNDK_VERSION", GetProductVndkVersion());
 }
 
 Result<std::string> GetRealPath(std::string target_path) {
@@ -57,7 +55,7 @@ void LoadVariableFromPartitionPath(const std::string& root,
                                    std::string partition) {
   auto real_path = GetRealPath(root + partition);
 
-  if (real_path.ok()) {
+  if (real_path.has_value()) {
     Variables::AddValue(variable_name, TrimPrefix(*real_path, root));
   } else {
     LOG(WARNING) << real_path.error();
@@ -66,7 +64,6 @@ void LoadVariableFromPartitionPath(const std::string& root,
 }
 
 void LoadPartitionPathVariables(const std::string& root) {
-  // TODO(b/141714913): generalize path handling
   LoadVariableFromPartitionPath(root, "PRODUCT", "/product");
   LoadVariableFromPartitionPath(root, "SYSTEM_EXT", "/system_ext");
 }
@@ -151,10 +148,9 @@ void LoadLlndkLibraryListVariables(const std::string& root,
 
 void LoadLibraryListVariables(const std::string& root) {
   LoadVndkLibraryListVariables(root, GetVendorVndkVersion(), "VENDOR");
-  LoadVndkLibraryListVariables(root, GetProductVndkVersion(), "PRODUCT");
 
   LoadLlndkLibraryListVariables(root, GetVendorVndkVersion(), "VENDOR");
-  LoadLlndkLibraryListVariables(root, GetProductVndkVersion(), "PRODUCT");
+  LoadLlndkLibraryListVariables(root, "", "PRODUCT");
 
   auto llndk_library_path = root + "/system/etc/llndk.libraries.txt";
   auto sanitizer_library_path = root + "/system/etc/sanitizer.libraries.txt";

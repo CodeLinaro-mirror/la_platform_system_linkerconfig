@@ -102,7 +102,7 @@ function run_linkerconfig_others {
 
   mkdir -p $1/guest
   echo "Running linkerconfig for guest"
-  linkerconfig -v R -p R -z -r $TMP_PATH -t $1/guest
+  linkerconfig -v R -z -r $TMP_PATH -t $1/guest
 
   echo "Stage others completed"
 }

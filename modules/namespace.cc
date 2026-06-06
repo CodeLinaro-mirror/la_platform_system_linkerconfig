@@ -57,9 +57,10 @@ namespace modules {
 void InitializeWithApex(Namespace& ns, const ApexInfo& apex_info) {
   ns.AddSearchPath(apex_info.path + "/${LIB}");
   if (apex_info.InVendor()) {
-    // Adding an additional subdir(hw) to make the migration easier because
-    // many vendor modules today are installed in ./hw subdir.
+    // Adding additional subdirs(hw and egl) because many vendor modules today
+    // are installed in ./hw and ./egl (EGL drivers).
     ns.AddSearchPath(apex_info.path + "/${LIB}/hw");
+    ns.AddSearchPath(apex_info.path + "/${LIB}/egl");
   }
   ns.AddPermittedPath(apex_info.path + "/${LIB}");
   ns.AddPermittedPath("/system/${LIB}");
@@ -86,7 +87,7 @@ Link& Namespace::GetLink(const std::string& target_namespace) {
 
 void Namespace::WriteConfig(ConfigWriter& writer) const {
   auto verify_result = VerifyContents();
-  if (!verify_result.ok()) {
+  if (!verify_result.has_value()) {
     LOG(ERROR) << "Namespace " << name_
                << " is not valid : " << verify_result.error();
     return;
@@ -166,7 +167,7 @@ const std::string Namespace::CreateAsanPath(const std::string& path) {
 Result<void> Namespace::VerifyContents() const {
   auto apex_with_all_shared_link =
       VerifyIfApexNamespaceContainsAllSharedLink(*this);
-  if (!apex_with_all_shared_link.ok()) {
+  if (!apex_with_all_shared_link.has_value()) {
     return apex_with_all_shared_link.error();
   }
 

@@ -182,10 +182,8 @@ TEST(linkerconfig_section, resolve_contraints) {
 
 TEST(linkerconfig_section, error_if_duplicate_providing) {
   BaseContext ctx;
-  // TODO(b/297821005) : remove vendor / product vndk version set up
+  // TODO(b/297821005) : remove vendor vndk version set up
   android::linkerconfig::modules::Variables::AddValue("ro.vndk.version", "99");
-  android::linkerconfig::modules::Variables::AddValue("ro.product.vndk.version",
-                                                      "99");
   std::vector<Namespace> namespaces;
   Namespace& foo1 = namespaces.emplace_back("foo1");
   foo1.AddProvides(std::vector{"libfoo.so"});

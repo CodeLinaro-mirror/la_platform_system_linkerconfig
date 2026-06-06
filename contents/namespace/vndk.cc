@@ -28,42 +28,23 @@ namespace android {
 namespace linkerconfig {
 namespace contents {
 Namespace BuildVndkNamespace([[maybe_unused]] const Context& ctx,
-                             VndkUserPartition vndk_user) {
+                             [[maybe_unused]] VndkUserPartition vndk_user) {
   bool is_system_or_unrestricted_section = ctx.IsSystemSection() ||
                                            ctx.IsUnrestrictedSection();
   if (ctx.IsApexBinaryConfig()) {
     is_system_or_unrestricted_section = ctx.GetCurrentApex().InSystem();
-  }
-  // In the system section, we need to have an additional vndk namespace for
-  // product apps. We must have a different name "vndk_product" for this
-  // namespace. "vndk_product" namespace is used only from the native_loader for
-  // product apps.
-  const char* name;
-  if (is_system_or_unrestricted_section &&
-      vndk_user == VndkUserPartition::Product) {
-    name = "vndk_product";
-  } else {
-    name = "vndk";
   }
 
   // Isolated and visible when used in the [system] or [unrestricted] section to
   // allow links to be created at runtime, e.g. through android_link_namespaces
   // in libnativeloader. Otherwise namespace should be isolated but not visible
   // so namespace itself keep strict and links would not be modified at runtime.
-  Namespace ns(name,
+  Namespace ns("vndk",
                /*is_isolated=*/true,
                /*is_visible=*/is_system_or_unrestricted_section);
 
-  std::vector<std::string> lib_paths;
-  std::string vndk_version;
-  if (vndk_user == VndkUserPartition::Product) {
-    lib_paths = {Var("PRODUCT") + "/${LIB}"};
-    vndk_version = Var("PRODUCT_VNDK_VERSION");
-  } else {
-    // default for vendor
-    lib_paths = {"/odm/${LIB}", "/vendor/${LIB}"};
-    vndk_version = Var("VENDOR_VNDK_VERSION");
-  }
+  std::vector<std::string> lib_paths = {"/odm/${LIB}", "/vendor/${LIB}"};
+  std::string vndk_version = Var("VENDOR_VNDK_VERSION");
 
   // Search order:
   // 1. VNDK Extensions
@@ -81,19 +62,17 @@ Namespace BuildVndkNamespace([[maybe_unused]] const Context& ctx,
   // 2. VNDK APEX
   ns.AddSearchPath("/apex/com.android.vndk.v" + vndk_version + "/${LIB}");
 
-  if (vndk_user == VndkUserPartition::Vendor) {
-    // It is for vendor sp-hal
-    ns.AddPermittedPath("/odm/${LIB}/hw");
-    ns.AddPermittedPath("/odm/${LIB}/egl");
-    ns.AddPermittedPath("/vendor/${LIB}/hw");
-    ns.AddPermittedPath("/vendor/${LIB}/egl");
-    ns.AddPermittedPath("/system/vendor/${LIB}/hw");
-    ns.AddPermittedPath("/system/vendor/${LIB}/egl");
+  // It is for vendor sp-hal
+  ns.AddPermittedPath("/odm/${LIB}/hw");
+  ns.AddPermittedPath("/odm/${LIB}/egl");
+  ns.AddPermittedPath("/vendor/${LIB}/hw");
+  ns.AddPermittedPath("/vendor/${LIB}/egl");
+  ns.AddPermittedPath("/system/vendor/${LIB}/hw");
+  ns.AddPermittedPath("/system/vendor/${LIB}/egl");
 
-    // This is exceptionally required since android.hidl.memory@1.0-impl.so is here
-    ns.AddPermittedPath("/apex/com.android.vndk.v" +
-                        Var("VENDOR_VNDK_VERSION") + "/${LIB}/hw");
-  }
+  // This is exceptionally required since android.hidl.memory@1.0-impl.so is here
+  ns.AddPermittedPath("/apex/com.android.vndk.v" +
+                      Var("VENDOR_VNDK_VERSION") + "/${LIB}/hw");
 
   // 3. vendor/lib or product/lib
   if (is_system_or_unrestricted_section || ctx.IsApexBinaryConfig()) {
@@ -107,9 +86,9 @@ Namespace BuildVndkNamespace([[maybe_unused]] const Context& ctx,
     ns.GetLink("default").AllowAllSharedLibs();
   }
 
-  AddLlndkLibraries(ctx, &ns, vndk_user);
+  AddLlndkLibraries(ctx, &ns, VndkUserPartition::Vendor);
 
-  if (ctx.IsProductSection() || ctx.IsVendorSection()) {
+  if (ctx.IsVendorSection()) {
     if (android::linkerconfig::modules::IsVndkInSystemNamespace()) {
       ns.GetLink("vndk_in_system")
           .AddSharedLib(Var("VNDK_USING_CORE_VARIANT_LIBRARIES"));

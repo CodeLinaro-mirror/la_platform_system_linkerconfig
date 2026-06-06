@@ -49,13 +49,12 @@ Namespace BuildVndkInSystemNamespace([[maybe_unused]] const Context& ctx) {
     ns.AddAllowedLib(Var("VNDK_USING_CORE_VARIANT_LIBRARIES"));
   }
 
-  AddLlndkLibraries(ctx,
-                    &ns,
-                    ctx.IsProductSection() ? VndkUserPartition::Product
-                                           : VndkUserPartition::Vendor);
-  ns.GetLink("vndk").AllowAllSharedLibs();
+  AddLlndkLibraries(ctx, &ns, VndkUserPartition::Vendor);
+  if (android::linkerconfig::modules::IsVendorVndkVersionDefined()) {
+    ns.GetLink("vndk").AllowAllSharedLibs();
+  }
 
-  if (ctx.IsVendorSection() || ctx.IsProductSection()) {
+  if (ctx.IsVendorSection()) {
     ns.GetLink("default").AllowAllSharedLibs();
   }
 

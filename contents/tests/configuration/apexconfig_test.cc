@@ -103,27 +103,6 @@ TEST_F(ApexConfigTest, vndk_in_system_vendor_apex) {
   VerifyConfiguration(config_writer.ToString());
 }
 
-TEST_F(ApexConfigTest, vndk_in_system_product_apex) {
-  MockVndkUsingCoreVariant();
-  android::linkerconfig::contents::Context ctx;
-
-  android::linkerconfig::proto::LinkerConfig product_config;
-  product_config.add_providelibs("libproductprovide.so");
-  ctx.SetProductConfig(product_config);
-
-  auto product_apex =
-      PrepareApex("product_apex", {}, {":vndksp", "libproductprovide.so"});
-  product_apex.partition = "PRODUCT";
-  ctx.SetApexModules({product_apex, CreateTestVndkApex()});
-  auto config = android::linkerconfig::contents::CreateApexConfiguration(
-      ctx, product_apex);
-
-  android::linkerconfig::modules::ConfigWriter config_writer;
-  config.WriteConfig(config_writer);
-
-  VerifyConfiguration(config_writer.ToString());
-}
-
 TEST_F(ApexConfigTest, vendor_apex_without_use_vndk_as_stable) {
   android::linkerconfig::contents::Context ctx;
 

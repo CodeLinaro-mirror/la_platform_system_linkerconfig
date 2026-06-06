@@ -139,7 +139,7 @@ Result<std::set<std::string>> ReadPublicLibrariesOpt(const std::string& filepath
   }
   // But fails with error while reading the file
   auto public_libraries = ReadPublicLibraries(filepath);
-  if (!public_libraries.ok()) {
+  if (!public_libraries.has_value()) {
     return Error() << "Can't read " << filepath << ": "
                    << public_libraries.error();
   }
@@ -166,12 +166,12 @@ Result<std::map<std::string, ApexInfo>> ScanActiveApexes(const std::string& root
     if (PathExists(linker_config_path)) {
       auto linker_config = ParseLinkerConfig(linker_config_path);
 
-      if (linker_config.ok()) {
+      if (linker_config.has_value()) {
         permitted_paths = {linker_config->permittedpaths().begin(),
                            linker_config->permittedpaths().end()};
         for (const std::string& path : permitted_paths) {
           Result<void> verify_permitted_path = VerifyPath(path);
-          if (!verify_permitted_path.ok()) {
+          if (!verify_permitted_path.has_value()) {
             return Error() << "Failed to validate path from APEX linker config"
                            << linker_config_path << " : "
                            << verify_permitted_path.error();
@@ -228,11 +228,11 @@ Result<std::map<std::string, ApexInfo>> ScanActiveApexes(const std::string& root
     // 2. set public_libs
     auto system_public_libs =
         ReadPublicLibrariesOpt(root + "/system/etc/public.libraries.txt");
-    if (!system_public_libs.ok()) return system_public_libs.error();
+    if (!system_public_libs.has_value()) return system_public_libs.error();
 
     auto vendor_public_libs =
         ReadPublicLibrariesOpt(root + "/vendor/etc/public.libraries.txt");
-    if (!vendor_public_libs.ok()) return vendor_public_libs.error();
+    if (!vendor_public_libs.has_value()) return vendor_public_libs.error();
 
     for (auto& [name, apex] : apexes) {
       if (apex.InSystem()) {

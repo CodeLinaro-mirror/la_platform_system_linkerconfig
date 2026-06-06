@@ -58,7 +58,6 @@ const static struct option program_options[] = {
 #ifndef __ANDROID__
     {"root", required_argument, 0, 'r'},
     {"vndk", required_argument, 0, 'v'},
-    {"product_vndk", required_argument, 0, 'p'},
     {"deprecate_vndk", no_argument, 0, 'd'},
     {"recovery", no_argument, 0, 'y'},
     {"treblelize", no_argument, 0, 'z'},
@@ -72,7 +71,6 @@ struct ProgramArgs {
   bool strict;
   std::string root;
   std::string vndk_version;
-  std::string product_vndk_version;
   bool is_recovery;
   bool deprecate_vndk;
   bool is_treblelized;
@@ -85,7 +83,6 @@ struct ProgramArgs {
 #ifndef __ANDROID__
                " --root <root dir>"
                " --vndk <vndk version>"
-               " --product_vndk <product vndk version>"
                " --recovery"
                " --treblelize"
 #endif
@@ -105,7 +102,7 @@ std::string RealPath(std::string_view path) {
 bool ParseArgs(int argc, char* argv[], ProgramArgs* args) {
   int parse_result;
   while ((parse_result = getopt_long(
-              argc, argv, "a:t:sr:v:ep:hzyl", program_options, NULL)) != -1) {
+              argc, argv, "a:t:sr:v:ehzyl", program_options, NULL)) != -1) {
     switch (parse_result) {
       case 'a':
         args->target_apex = optarg;
@@ -121,9 +118,6 @@ bool ParseArgs(int argc, char* argv[], ProgramArgs* args) {
         break;
       case 'v':
         args->vndk_version = optarg;
-        break;
-      case 'p':
-        args->product_vndk_version = optarg;
         break;
       case 'z':
         args->is_treblelized = true;
@@ -152,8 +146,6 @@ void LoadVariables(const ProgramArgs& args) {
   }
   android::linkerconfig::modules::Variables::AddValue("ro.vndk.version",
                                                       args.vndk_version);
-  android::linkerconfig::modules::Variables::AddValue(
-      "ro.product.vndk.version", args.product_vndk_version);
 
   if (args.is_treblelized) {
     android::linkerconfig::modules::Variables::AddValue("ro.treble.enabled",
@@ -212,7 +204,7 @@ Context GetContext(const ProgramArgs& args) {
   }
   if (!args.is_recovery) {
     auto apex_list = android::linkerconfig::modules::ScanActiveApexes(args.root);
-    if (apex_list.ok()) {
+    if (apex_list.has_value()) {
       std::vector<ApexInfo> apex_modules;
       for (auto const& apex_item : *apex_list) {
         auto apex_info = apex_item.second;
@@ -230,7 +222,7 @@ Context GetContext(const ProgramArgs& args) {
   if (access(system_config_path.c_str(), F_OK) == 0) {
     auto system_config =
         android::linkerconfig::modules::ParseLinkerConfig(system_config_path);
-    if (system_config.ok()) {
+    if (system_config.has_value()) {
       ctx.SetSystemConfig(*system_config);
     } else {
       LOG(ERROR) << "Failed to read system config : " << system_config.error();
@@ -242,7 +234,7 @@ Context GetContext(const ProgramArgs& args) {
   if (access(system_ext_config_path.c_str(), F_OK) == 0) {
     auto system_ext_config = android::linkerconfig::modules::ParseLinkerConfig(
         system_ext_config_path);
-    if (system_ext_config.ok()) {
+    if (system_ext_config.has_value()) {
       ctx.SetSystemConfig(*system_ext_config);
     } else {
       LOG(ERROR) << "Failed to read system_ext config : "
@@ -254,7 +246,7 @@ Context GetContext(const ProgramArgs& args) {
   if (access(vendor_config_path.c_str(), F_OK) == 0) {
     auto vendor_config =
         android::linkerconfig::modules::ParseLinkerConfig(vendor_config_path);
-    if (vendor_config.ok()) {
+    if (vendor_config.has_value()) {
       ctx.SetVendorConfig(*vendor_config);
     } else {
       LOG(ERROR) << "Failed to read vendor config : " << vendor_config.error();
@@ -265,7 +257,7 @@ Context GetContext(const ProgramArgs& args) {
   if (access(product_config_path.c_str(), F_OK) == 0) {
     auto product_config =
         android::linkerconfig::modules::ParseLinkerConfig(product_config_path);
-    if (product_config.ok()) {
+    if (product_config.has_value()) {
       ctx.SetProductConfig(*product_config);
     } else {
       LOG(ERROR) << "Failed to read product config : " << product_config.error();
@@ -292,7 +284,7 @@ Result<void> GenerateConfiguration(Configuration config,
   }
 
   auto write_config = WriteConfigurationToFile(config, file_path);
-  if (!write_config.ok()) {
+  if (!write_config.has_value()) {
     return write_config;
   } else if (update_permission && file_path != "") {
     return UpdatePermission(file_path);
@@ -351,7 +343,7 @@ Result<void> GenerateApexConfiguration(
 void GenerateApexConfigurations(Context& ctx, const std::string& dir_path) {
   for (auto const& apex_item : ctx.GetApexModules()) {
     auto result = GenerateApexConfiguration(ctx, apex_item, dir_path);
-    if (!result.ok()) {
+    if (!result.has_value()) {
       LOG(WARNING) << result.error();
     }
   }
@@ -369,7 +361,11 @@ void GenerateApexLibrariesConfig(Context& ctx, const std::string& dir_path) {
           << Join(apex_item.jni_libs, ":") << '\n';
     }
     if (!apex_item.public_libs.empty()) {
-      out << "public " << apex_item.namespace_name << " "
+      std::string tag = "public";
+      if (apex_item.InVendor()) {
+        tag = "vendor_public";
+      }
+      out << tag << " " << apex_item.namespace_name << " "
           << Join(apex_item.public_libs, ":") << '\n';
     }
   }
@@ -378,7 +374,7 @@ void GenerateApexLibrariesConfig(Context& ctx, const std::string& dir_path) {
 }
 
 void ExitOnFailure(Result<void> task) {
-  if (!task.ok()) {
+  if (!task.has_value()) {
     LOG(FATAL) << task.error();
     exit(EXIT_FAILURE);
   }
